@@ -3,9 +3,9 @@ import psycopg
 
 DB_HOST = os.getenv("DB_HOST", "db")
 DB_PORT = int(os.getenv("DB_PORT", "5432"))
-DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASS = os.getenv("DB_PASS", "postgres")
-DB_NAME = os.getenv("DB_NAME", "postgres")
+DB_USER = os.getenv("DB_USER", "appuser")
+DB_PASS = os.getenv("DB_PASS", "secretpw")
+DB_NAME = os.getenv("DB_NAME", "appdb")
 TOP_N = int(os.getenv("APP_TOP_N", "5"))
 
 
@@ -37,7 +37,7 @@ def main():
         total_trips = cur.fetchone()[0]
 
         cur.execute("""
-            SELECT city, AVG(fare)
+            SELECT city, ROUND(AVG(fare)::numeric, 2) AS avg_fare
             FROM trips
             GROUP BY city
             ORDER BY city
@@ -47,7 +47,7 @@ def main():
         cur.execute("""
             SELECT city, minutes, fare
             FROM trips
-            ORDER BY minutes DESC
+            ORDER BY minutes DESC, city ASC
             LIMIT %s
         """, (TOP_N,))
         top = [{"city": c, "minutes": m, "fare": float(f)} for (c, m, f) in cur.fetchall()]
